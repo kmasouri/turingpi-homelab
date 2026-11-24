@@ -18,12 +18,12 @@ LAN clients
 | Field | Value |
 | --- | --- |
 | Runtime | Compose |
-| Compose file | `pihole-compose.yaml` |
+| Compose file | `services/pihole/compose.yaml` |
 | Project/container | Container name `pihole` |
-| Deploy | `sudo docker compose -f pihole-compose.yaml up -d` |
-| Update | `sudo docker compose -f pihole-compose.yaml pull && sudo docker compose -f pihole-compose.yaml up -d` |
-| Stop | `sudo docker compose -f pihole-compose.yaml down` |
-| Access | `http://<node-ip>:8080/admin` |
+| Deploy | `sudo docker compose --env-file .env -f services/pihole/compose.yaml up -d` |
+| Update | `sudo docker compose --env-file .env -f services/pihole/compose.yaml pull && sudo docker compose --env-file .env -f services/pihole/compose.yaml up -d` |
+| Stop | `sudo docker compose --env-file .env -f services/pihole/compose.yaml down` |
+| Access | `https://pihole.lab.local/admin/` via NGINX |
 | Persistent data | Compose volume `volume`, created as `pihole_volume`, mounted at `/etc/pihole` |
 
 ## Notes
@@ -34,7 +34,7 @@ LAN clients
 - The compose project is named `pihole`, so Docker creates the persistent volume as `pihole_volume`.
 - Avoid public secondary DNS servers on clients unless you intentionally want clients to bypass Pi-hole sometimes.
 - If IPv6 is enabled on your LAN, also configure IPv6 DNS to point at Pi-hole or disable IPv6 DNS advertisement from the router.
-- Make sure host port `53` is available for DNS and host port `8080` is available for the Pi-hole admin UI configured in this repo.
+- Pi-hole uses TCP and UDP port `53` on the LAN. Its admin UI listens on `172.18.0.1:8080`, the `docker_gwbridge` address on `computer-1`. If the gateway address changes, update it in both the Pi-hole Compose file and the NGINX configuration.
 
 ### Docker Networking Gotchas
 

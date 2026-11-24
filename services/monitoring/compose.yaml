@@ -3,8 +3,6 @@ services:
     image: prom/prometheus:latest
     command:
       - "--config.file=/etc/prometheus/prometheus.yaml"
-    ports:
-      - "9090:9090"
     volumes:
       - prometheus_volume:/prometheus
       - ./prometheus.yaml:/etc/prometheus/prometheus.yaml
@@ -18,8 +16,10 @@ services:
   
   blackbox:
     image: prom/blackbox-exporter:latest
-    ports:
-      - "9115:9115"
+    volumes:
+      - ./blackbox.yaml:/etc/blackbox_exporter/config.yml:ro
+    secrets:
+      - homelab_tls_certificate
     networks:
       - network
     deploy:
@@ -32,8 +32,6 @@ services:
     image: prom/node-exporter:latest
     command:
       - '--path.rootfs=/host'
-    ports:
-      - "9100:9100"
     volumes:
       - /:/host:ro,rslave
     networks:
@@ -41,13 +39,20 @@ services:
     deploy:
       mode: global
 
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    command:
+      - '--nginx.scrape-uri=http://nginx_nginx:8080/stub_status'
+    networks:
+      - network
 
   grafana:
     image: grafana/grafana:latest
-    ports:
-      - "3000:3000"
+    environment:
+      GF_SERVER_ROOT_URL: https://grafana.lab.local/
     volumes:
       - grafana_volume:/var/lib/grafana
+      - ./grafana-datasources.yaml:/etc/grafana/provisioning/datasources/homelab.yaml:ro
     networks:
       - network
     deploy:
@@ -65,3 +70,7 @@ networks:
 volumes:
   prometheus_volume:
   grafana_volume:
+
+secrets:
+  homelab_tls_certificate:
+    external: true

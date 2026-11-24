@@ -14,14 +14,11 @@ services:
   portainer:
     image: portainer/portainer-ce:lts
     command: -H tcp://tasks.agent:9001 --tlsskipverify
-    ports:
-      - "9443:9443"
-      - "9000:9000"
-      - "8000:8000"
     volumes:
       - volume:/data
     networks:
       - network
+      - proxy
     deploy:
       mode: replicated
       replicas: 1
@@ -32,6 +29,9 @@ networks:
   network:
     driver: overlay
     attachable: true
+  proxy:
+    external: true
+    name: homelab-proxy
 
 volumes:
   volume:

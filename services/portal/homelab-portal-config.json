@@ -5,22 +5,22 @@
   "links": [
     {
       "name": "Portainer",
-      "url": "http://lab.local:9000",
+      "url": "https://portainer.lab.local/",
       "icon": "dashboard"
     },
     {
       "name": "Grafana",
-      "url": "http://lab.local:3000",
+      "url": "https://grafana.lab.local/",
       "icon": "insert_chart"
     },
     {
       "name": "Prometheus",
-      "url": "http://lab.local:9090",
+      "url": "https://prometheus.lab.local/",
       "icon": "insights"
     },
     {
       "name": "Pi-hole",
-      "url": "http://lab.local:8080/admin",
+      "url": "https://pihole.lab.local/admin/",
       "icon": "security"
     },
     {

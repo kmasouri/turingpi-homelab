@@ -1,12 +1,11 @@
 services:
   homelab-portal:
     image: ghcr.io/kmasouri/homelab-portal:latest
-    ports:
-      - '80:80'
     volumes:
       - ./homelab-portal-config.json:/usr/share/nginx/html/config.json:ro
     networks:
       - network
+      - proxy
     deploy:
       mode: replicated
       replicas: 1
@@ -17,3 +16,6 @@ networks:
   network:
     driver: overlay
     attachable: true
+  proxy:
+    external: true
+    name: homelab-proxy

@@ -1,0 +1,40 @@
+services:
+  nginx:
+    image: nginx:stable-alpine
+    # Publish HTTP, HTTPS, and PostgreSQL on the Swarm node.
+    ports:
+      - '80:80'
+      - '443:443'
+      - '5432:5432'
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    # Swarm mounts these files under /run/secrets inside the container.
+    secrets:
+      - homelab_tls_certificate
+      - homelab_tls_key
+    # Join the overlays where Portal, Portainer, monitoring, and Postgres run.
+    networks:
+      - proxy
+      - monitoring
+      - postgres
+    deploy:
+      placement:
+        # The bind-mounted nginx.conf lives on this node's filesystem.
+        constraints: [node.hostname == computer-1]
+
+networks:
+  proxy:
+    external: true
+    name: homelab-proxy
+  monitoring:
+    external: true
+    name: monitoring_network
+  postgres:
+    external: true
+    name: postgres_network
+
+secrets:
+  homelab_tls_certificate:
+    external: true
+  homelab_tls_key:
+    external: true

@@ -9,11 +9,11 @@ Home Assistant is a home automation platform for managing local smart home devic
 | Field | Value |
 | --- | --- |
 | Runtime | Compose |
-| Compose file | `homeassistant-compose.yaml` |
+| Compose file | `services/homeassistant/compose.yaml` |
 | Project/container | Compose project name `homeassistant` |
-| Deploy | `sudo docker compose -f homeassistant-compose.yaml up -d` |
-| Update | `sudo docker compose -f homeassistant-compose.yaml pull && sudo docker compose -f homeassistant-compose.yaml up -d` |
-| Stop | `sudo docker compose -f homeassistant-compose.yaml down` |
+| Deploy | `sudo docker compose -f services/homeassistant/compose.yaml up -d` |
+| Update | `sudo docker compose -f services/homeassistant/compose.yaml pull && sudo docker compose -f services/homeassistant/compose.yaml up -d` |
+| Stop | `sudo docker compose -f services/homeassistant/compose.yaml down` |
 | Access | `http://<node-ip>:8123` |
 | Persistent data | Compose volume `volume`, created as `homeassistant_volume`, mounted at `/config` |
 

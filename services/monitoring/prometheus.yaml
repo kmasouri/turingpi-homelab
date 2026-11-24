@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets:
+          - monitoring_prometheus:9090
+        labels:
+          instance: lab.local:9090
+
+  - job_name: 'node'
+    dns_sd_configs:
+      # Swarm DNS returns one address per Node Exporter task on the overlay.
+      - names: [tasks.monitoring_prometheus-node-exporter]
+        type: A
+        port: 9100
+
+  - job_name: 'nginx'
+    static_configs:
+      - targets: [monitoring_nginx-exporter:9113]
+
+  - job_name: 'blackbox'
+    metrics_path: /probe
+    params:
+      module: [http_2xx_homelab]
+    static_configs:
+      - targets:
+          - https://portal.lab.local/
+          - https://grafana.lab.local/
+          - https://prometheus.lab.local/
+          - https://node-exporter.lab.local/metrics
+          - https://portainer.lab.local/
+          - https://pihole.lab.local/admin/
+    relabel_configs:
+      # Take the target from the static_configs and pass it as the "target=" parameter to Blackbox
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      # Set the "instance" label to the actual target (so Grafana shows the real site, not just blackbox:9115)
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: monitoring_blackbox:9115

@@ -15,8 +15,8 @@ services:
       FTLCONF_webserver_api_password: '${PIHOLE_PASSWORD}'
       # Pi-hole DNS listening mode
       FTLCONF_dns_listeningMode: 'all'
-      # Web admin port, because host port 80 is already in use
-      FTLCONF_webserver_port: '8080'
+      # Bind the admin UI to docker_gwbridge so NGINX can reach it privately.
+      FTLCONF_webserver_port: '172.18.0.1:8080'
     # Volumes store your data between container upgrades
     volumes:
       # For persisting Pi-hole's databases and common configuration file
