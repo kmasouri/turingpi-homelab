@@ -22,11 +22,6 @@
       "name": "Pi-hole",
       "url": "https://pihole.lab.local/admin/",
       "icon": "security"
-    },
-    {
-      "name": "Home Assistant",
-      "url": "http://lab.local:8123",
-      "icon": "home"
     }
   ]
 }
