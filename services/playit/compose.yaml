@@ -1,0 +1,14 @@
+name: playit
+
+services:
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:2.1
+    network_mode: host
+    restart: unless-stopped
+    entrypoint: ["playitd", "--platform-docker", "--secret-path", "/run/secrets/playit_key"]
+    secrets:
+      - playit_key
+
+secrets:
+  playit_key:
+    file: ./secret.key
