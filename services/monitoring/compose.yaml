@@ -46,6 +46,45 @@ services:
     networks:
       - network
 
+  loki:
+    image: grafana/loki:latest
+    command: ['-config.file=/etc/loki/homelab.yaml']
+    configs:
+      - source: loki_config_90d
+        target: /etc/loki/homelab.yaml
+    volumes:
+      - loki_volume:/loki
+    networks:
+      - network
+    deploy:
+      placement:
+        # The log database lives in this node's local Docker volume.
+        constraints: [node.hostname == computer-1]
+
+  alloy:
+    image: grafana/alloy:latest
+    command:
+      - run
+      - --storage.path=/var/lib/alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+      - /etc/alloy/config.alloy
+    environment:
+      NODE_NAME: '{{.Node.Hostname}}'
+    configs:
+      - source: alloy_config_90d
+        target: /etc/alloy/config.alloy
+    volumes:
+      # Alloy uses Docker's API to discover containers and follow their logs.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Remember log positions when Alloy restarts.
+      - alloy_volume:/var/lib/alloy
+    networks:
+      - network
+    deploy:
+      mode: global
+      placement:
+        constraints: [node.platform.os == linux]
+
   grafana:
     image: grafana/grafana:latest
     environment:
@@ -70,6 +109,14 @@ networks:
 volumes:
   prometheus_volume:
   grafana_volume:
+  loki_volume:
+  alloy_volume:
+
+configs:
+  loki_config_90d:
+    file: ./loki.yaml
+  alloy_config_90d:
+    file: ./config.alloy
 
 secrets:
   homelab_tls_certificate:

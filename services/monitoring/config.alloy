@@ -1,0 +1,58 @@
+// Find containers on this node through its local Docker socket.
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "15s"
+}
+
+// Turn Docker metadata into labels that are easy to search in Grafana.
+discovery.relabel "containers" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  // Start with the container name for standalone containers such as Pi-hole.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "(.+)"
+    target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_swarm_service_name"]
+    regex         = "(.+)"
+    target_label  = "service_name"
+  }
+}
+
+// Follow stdout and stderr and retain read positions in Alloy's volume.
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  relabel_rules = discovery.relabel.containers.rules
+  labels        = { job = "docker", host = sys.env("NODE_NAME") }
+  forward_to    = [loki.process.retention.receiver]
+}
+
+// Skip historical entries that fall outside Loki's retention window.
+loki.process "retention" {
+  stage.drop {
+    older_than = "2160h"
+  }
+  forward_to = [loki.write.homelab.receiver]
+}
+
+loki.write "homelab" {
+  endpoint {
+    url = "http://monitoring_loki:3100/loki/api/v1/push"
+  }
+}

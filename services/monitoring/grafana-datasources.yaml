@@ -18,3 +18,10 @@ datasources:
       prometheusType: Prometheus
       prometheusVersion: 2.50.1
       tlsSkipVerify: true
+
+  - name: Loki
+    uid: homelab-loki
+    type: loki
+    access: proxy
+    url: http://monitoring_loki:3100
+    editable: true
