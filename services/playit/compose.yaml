@@ -1,0 +1,24 @@
+version: "3.8"
+
+services:
+  agent:
+    image: ghcr.io/playit-cloud/playit-agent:2.1
+    entrypoint: ["playitd", "--platform-docker", "--secret-path", "/run/secrets/playit_key"]
+    networks:
+      - host
+    volumes:
+      - type: bind
+        source: /var/lib/playit/secret.key
+        target: /run/secrets/playit_key
+        read_only: true
+    deploy:
+      mode: global
+      placement:
+        constraints:
+          - node.labels.playit == true
+      update_config:
+        order: stop-first
+
+networks:
+  host:
+    external: true

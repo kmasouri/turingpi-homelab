@@ -1,2 +1,3 @@
 .vscode
 .env
+/services/playit/secret.key
