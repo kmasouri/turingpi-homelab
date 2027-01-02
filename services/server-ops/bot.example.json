@@ -1,0 +1,15 @@
+{
+  "guild_id": "REPLACE_WITH_SERVER_ID",
+  "channel_id": "REPLACE_WITH_CHANNEL_ID",
+  "role_id": "REPLACE_WITH_ROLE_ID",
+  "servers": {
+    "zomboid": {
+      "label": "Project Zomboid",
+      "container": "project-zomboid-project-zomboid-1"
+    },
+    "enshrouded": {
+      "label": "Enshrouded",
+      "container": "enshrouded"
+    }
+  }
+}

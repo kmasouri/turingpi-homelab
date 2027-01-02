@@ -39,5 +39,6 @@ Pi-hole resolves the `*.lab.local` app records to `192.168.68.101`. The browser 
 | [Postgres](https://www.postgresql.org) | PostgreSQL database | Swarm | `services/postgres/compose.yaml` | `postgres.lab.local:5432` | [Docs](services/postgres/README.md) |
 | [Pi-hole](https://pi-hole.net) | Network-wide DNS ad blocking | Compose | `services/pihole/compose.yaml` | `https://pihole.lab.local/admin/` | [Docs](services/pihole/README.md) |
 | [Playit.gg](https://playit.gg/) | Optional public game tunnels | Swarm | `services/playit/compose.yaml` | Per-game tunnel addresses | [Docs](services/playit/README.md) |
+| Server Ops | Discord controls for local Docker containers | Swarm | `services/server-ops/compose.yaml` | Discord `/serverops` | [Docs](services/server-ops/README.md) |
 
 Run deployment commands from the repository root. Each service's README is linked in the table.

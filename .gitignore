@@ -1,3 +1,6 @@
 .vscode
 .env
 /services/playit/secret.key
+
+/services/server-ops/config/
+/services/server-ops/__pycache__/

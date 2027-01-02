@@ -1,0 +1,41 @@
+services:
+  bot:
+    image: server-ops-bot:local
+    user: "1000:983"
+    read_only: true
+    cap_drop:
+      - ALL
+    configs:
+      - source: bot_config_v1
+        target: /config/bot.json
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    secrets:
+      - source: server_ops_discord_token
+        target: bot-token
+        uid: "1000"
+        mode: 0400
+    networks:
+      - network
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        # The Docker socket manages containers on this node.
+        constraints: [node.hostname == computer-1]
+      update_config:
+        order: stop-first
+      rollback_config:
+        order: stop-first
+
+networks:
+  network:
+    driver: overlay
+
+configs:
+  bot_config_v1:
+    file: ./config/bot.json
+
+secrets:
+  server_ops_discord_token:
+    external: true
